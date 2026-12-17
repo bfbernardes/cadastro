@@ -10,9 +10,9 @@
 :root{--creme:#FFF1EA;--card:#fffaf6;--marrom:#463A2E;--bege:#B5A18C;--bc:#DFC5A4;--caramelo:#C28046;--musgo:#323D00;--terra:#993941;--suave:#6f5f4e}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--creme);color:var(--marrom);font:500 16px/1.6 "Raleway",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:540px;margin:0 auto;padding:0 16px 40px}
-.laco{display:block;width:calc(100% + 32px);height:64px;margin:0 -16px;pointer-events:none}
+body{position:relative;overflow-x:hidden;margin:0;background:var(--creme);color:var(--marrom);font:500 16px/1.6 "Raleway",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:540px;margin:0 auto;padding:0 16px 150px}
+.laco{display:block;width:100%;height:64px;pointer-events:none}
 header{padding:6px 2px 16px}
 .marca{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--marrom);margin:0}
 .cred{font-size:13px;color:var(--suave);margin:2px 0 0}
@@ -58,15 +58,15 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--musgo);o
 .ok{text-align:center;padding:12px 4px}
 .ok h2{margin-bottom:8px}
 .aviso{background:#fff;border:1px solid var(--caramelo);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px;text-align:left}
-.rodape{position:relative;margin:26px -16px 0;padding:0 16px;min-height:120px}
-.rodape p{position:relative;z-index:1;font-size:12px;color:var(--suave);text-align:left;margin:0;max-width:55%}
-.topo{position:absolute;right:0;bottom:-40px;width:230px;height:170px;pointer-events:none}
+.rodape{margin:26px 0 0}
+.rodape p{font-size:12px;color:var(--suave);text-align:left;margin:0;max-width:55%}
+.topo{position:absolute;right:0;bottom:0;width:230px;height:170px;pointer-events:none}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main>
 <svg class="laco" viewBox="0 0 540 64" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 40 C50 -6 110 70 190 30 S320 -4 390 36 S490 62 550 14" fill="none" stroke="#DFC5A4" stroke-width="13" stroke-linecap="round"/></svg>
+<main>
 <header>
   <p class="marca">Bruno Bernardes</p>
   <p class="cred">Rolfista® · Especialista em Fisiologia e Biomecânica do Aparelho Locomotor</p>
@@ -201,8 +201,9 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--musgo);o
 </div>
 </form>
 <div class="rodape"><p>Seus dados são usados somente para o atendimento.</p>
-<svg class="topo" viewBox="0 0 230 170" aria-hidden="true"><g fill="none" stroke="#DFC5A4" stroke-width="2"><ellipse cx="230" cy="170" rx="46" ry="34" transform="rotate(-12 230 170)"/><ellipse cx="230" cy="170" rx="78" ry="58" transform="rotate(-12 230 170)"/><ellipse cx="230" cy="170" rx="110" ry="82" transform="rotate(-12 230 170)"/><ellipse cx="230" cy="170" rx="142" ry="106" transform="rotate(-12 230 170)"/><ellipse cx="230" cy="170" rx="174" ry="130" transform="rotate(-12 230 170)"/></g></svg></div>
+</div>
 </main>
+<svg class="topo" viewBox="0 0 230 170" aria-hidden="true"><g fill="none" stroke="#DFC5A4" stroke-width="2"><ellipse cx="230" cy="170" rx="46" ry="34" transform="rotate(-12 230 170)"/><ellipse cx="230" cy="170" rx="78" ry="58" transform="rotate(-12 230 170)"/><ellipse cx="230" cy="170" rx="110" ry="82" transform="rotate(-12 230 170)"/><ellipse cx="230" cy="170" rx="142" ry="106" transform="rotate(-12 230 170)"/><ellipse cx="230" cy="170" rx="174" ry="130" transform="rotate(-12 230 170)"/></g></svg>
 
 <script>
 (function(){
