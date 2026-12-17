@@ -180,6 +180,10 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--musgo);o
       <input type="checkbox" id="aceite">
       <label for="aceite">Autorizo Bruno Bernardes a guardar e usar as informações deste formulário, inclusive dados de saúde, para o meu atendimento. Posso pedir a correção ou a exclusão dos meus dados a qualquer momento.</label>
     </div>
+    <div class="consent">
+      <input type="checkbox" id="cancel">
+      <label for="cancel">Estou de acordo com a política de cancelamentos: para cancelar ou remarcar uma sessão, aviso com pelo menos 1 dia de antecedência.</label>
+    </div>
     <p class="msg" id="msg4" role="alert"></p>
   </section>
 
@@ -263,6 +267,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--musgo);o
       if(!nascIso())return falha(na,'#msg1','Confira a data de nascimento. Use dia/mês/ano, por exemplo 25/03/1960.');
     }
     if(passo===4&&!$('#aceite').checked)return falha($('#aceite'),'#msg4','Marque a autorização para enviar.');
+    if(passo===4&&!$('#cancel').checked)return falha($('#cancel'),'#msg4','Marque a concordância com a política de cancelamentos para enviar.');
     return true;
   }
 
@@ -303,7 +308,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--musgo);o
       toma_medicamento:estado.toma_medicamento,medicamentos:v('medicamentos'),
       saude:v('saude'),cirurgias:v('cirurgias'),acidentes:v('acidentes'),
       protese:estado.protese,dentes:marcados('dentes'),atividades:v('atividades'),
-      observacao:v('observacao'),aceite:$('#aceite').checked,
+      observacao:v('observacao'),aceite:$('#aceite').checked,cancelamentos:$('#cancel').checked,
       site:$('#site').value,tempo_ms:Date.now()-t0
     };
     var fd=new FormData();fd.append('dados',JSON.stringify(dados));

@@ -94,6 +94,9 @@ if (!$dt || $dt->format('Y-m-d') !== $nasc || $dt > new DateTime('today') || (in
 if (empty($dados['aceite'])) {
     sair(422, ['ok' => false, 'erro' => 'É preciso aceitar o uso dos dados para enviar.']);
 }
+if (empty($dados['cancelamentos'])) {
+    sair(422, ['ok' => false, 'erro' => 'É preciso concordar com a política de cancelamentos para enviar.']);
+}
 
 $props = [
     'Nome completo' => ['title' => [['text' => ['content' => $nome]]]],
