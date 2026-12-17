@@ -200,15 +200,24 @@ if ($cod < 200 || $cod >= 300 || empty($pagina['id'])) {
 $marcas[] = $agora;
 @file_put_contents($arqRl, json_encode($marcas), LOCK_EX);
 
+function tipo_arquivo(string $caminho): string {
+    $ini = (string)@file_get_contents($caminho, false, null, 0, 12);
+    if (strncmp($ini, "\x89PNG\r\n\x1a\n", 8) === 0) return 'image/png';
+    if (strncmp($ini, "\xFF\xD8\xFF", 3) === 0) return 'image/jpeg';
+    if (strncmp($ini, 'RIFF', 4) === 0 && substr($ini, 8, 4) === 'WEBP') return 'image/webp';
+    if (strncmp($ini, '%PDF', 4) === 0) return 'application/pdf';
+    return '';
+}
+
 $falhas = 0;
 $arquivos = $_FILES['exames'] ?? null;
+try {
 if ($arquivos && is_array($arquivos['name'])) {
     $permitidos = ['image/jpeg' => 'image', 'image/png' => 'image', 'image/webp' => 'image', 'application/pdf' => 'pdf'];
-    $fi = new finfo(FILEINFO_MIME_TYPE);
     $blocos = [];
     foreach (array_slice(array_keys($arquivos['name']), 0, 3) as $i) {
         if ($arquivos['error'][$i] !== UPLOAD_ERR_OK || $arquivos['size'][$i] > $maxArquivoMb * 1048576) { $falhas++; continue; }
-        $mime = $fi->file($arquivos['tmp_name'][$i]);
+        $mime = tipo_arquivo($arquivos['tmp_name'][$i]);
         if (!isset($permitidos[$mime])) { $falhas++; continue; }
         $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'][$mime];
         $nomeArq = 'exame-' . ($i + 1) . '.' . $ext;
@@ -224,6 +233,10 @@ if ($arquivos && is_array($arquivos['name'])) {
         [$c3] = notion('PATCH', "$base/v1/blocks/{$pagina['id']}/children", $cfg, ['children' => $blocos]);
         if ($c3 >= 300) { $falhas += count($blocos); }
     }
+}
+} catch (Throwable $e) {
+    error_log('formulario: erro ao anexar exames: ' . $e->getMessage());
+    $falhas++;
 }
 
 sair(200, ['ok' => true, 'exames_falharam' => $falhas > 0]);
