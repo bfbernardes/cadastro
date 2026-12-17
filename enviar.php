@@ -101,6 +101,7 @@ if (empty($dados['cancelamentos'])) {
 $props = [
     'Nome completo' => ['title' => [['text' => ['content' => $nome]]]],
     'Telefone' => ['phone_number' => $telefone],
+    'Sobre cancelamentos' => ['checkbox' => true],
     'email' => ['email' => $email],
     'Data de nascimento' => ['date' => ['start' => $nasc]],
     'Endereço' => rich(texto($dados['endereco'] ?? '')),
