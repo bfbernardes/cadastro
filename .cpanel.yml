@@ -1,0 +1,5 @@
+---
+deployment:
+  tasks:
+    - /bin/mkdir -p $HOME/public_html/cadastro
+    - /bin/cp index.html enviar.php .htaccess $HOME/public_html/cadastro/
