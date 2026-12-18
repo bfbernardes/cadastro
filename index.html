@@ -31,6 +31,7 @@ fieldset{border:0;margin:18px 0 0;padding:0;min-width:0}
 legend,label.l{display:block;font-size:14px;font-weight:600;color:var(--marrom);margin:18px 0 6px;padding:0}
 legend{margin:0 0 8px}
 .req::after{content:" *";color:var(--terra)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duas.cid{grid-template-columns:3fr 1fr}.duas>div{min-width:0}
 input[type=text],input[type=tel],input[type=email],textarea{width:100%;font:inherit;font-size:16px;color:var(--marrom);background:#fff;border:1px solid var(--bc);border-radius:0;padding:12px 13px}
 textarea{min-height:88px;resize:vertical}
 input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--musgo);outline-offset:1px}
@@ -92,8 +93,25 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--musgo);o
     <label class="l req" for="nascimento">Data de nascimento</label>
     <input type="text" id="nascimento" name="nascimento" autocomplete="bday" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" aria-describedby="dicaNasc">
     <p class="dica" id="dicaNasc" style="margin-top:6px">Digite só os números: dia, mês e ano com quatro dígitos.</p>
-    <label class="l" for="endereco">Endereço</label>
-    <input type="text" id="endereco" name="endereco" autocomplete="street-address" maxlength="300">
+    <label class="l" for="cep">CEP</label>
+    <input type="text" id="cep" name="cep" autocomplete="postal-code" inputmode="numeric" maxlength="9" placeholder="00000-000" aria-describedby="dicaCep">
+    <p class="dica" id="dicaCep" style="margin-top:6px" role="status">Ao digitar o CEP, preenchemos o endereço para você.</p>
+    <label class="l" for="rua">Rua</label>
+    <input type="text" id="rua" name="rua" autocomplete="address-line1" maxlength="150">
+    <div class="duas">
+      <div><label class="l" for="numero">Número</label>
+      <input type="text" id="numero" name="numero" autocomplete="off" maxlength="20"></div>
+      <div><label class="l" for="complemento">Complemento</label>
+      <input type="text" id="complemento" name="complemento" autocomplete="address-line2" maxlength="60" placeholder="Apto, bloco"></div>
+    </div>
+    <label class="l" for="bairro">Bairro</label>
+    <input type="text" id="bairro" name="bairro" autocomplete="address-level3" maxlength="100">
+    <div class="duas cid">
+      <div><label class="l" for="cidade">Cidade</label>
+      <input type="text" id="cidade" name="cidade" autocomplete="address-level2" maxlength="100"></div>
+      <div><label class="l" for="uf">UF</label>
+      <input type="text" id="uf" name="uf" autocomplete="address-level1" maxlength="2" style="text-transform:uppercase"></div>
+    </div>
     <label class="l" for="profissao">Profissão</label>
     <input type="text" id="profissao" name="profissao" autocomplete="organization-title" maxlength="150">
     <fieldset><legend>Como conheceu o trabalho do Bruno?</legend>
@@ -298,12 +316,39 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--musgo);o
       li.appendChild(s);li.appendChild(b);ul.appendChild(li)});
   }
 
+  function montarEndereco(){
+    var v=function(id){return $('#'+id).value.trim()};
+    var ruaNum=[v('rua'),v('numero')].filter(Boolean).join(', ');
+    var cidade=[v('cidade'),v('uf').toUpperCase()].filter(Boolean).join('/');
+    var cep=v('cep');
+    return [ruaNum,v('complemento'),v('bairro'),cidade,cep].filter(Boolean).join(', ').slice(0,300);
+  }
+  (function(){
+    var cep=$('#cep'),dica=$('#dicaCep'),ultimo='';
+    var padrao=dica.textContent;
+    cep.addEventListener('input',function(){
+      var d=cep.value.replace(/\D/g,'').slice(0,8);
+      cep.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d;
+      if(d.length<8){ultimo='';dica.textContent=padrao;return}
+      if(d===ultimo)return;ultimo=d;dica.textContent='Buscando o endereço…';
+      var ctl=window.AbortController?new AbortController():null;
+      var t=setTimeout(function(){if(ctl)ctl.abort()},6000);
+      fetch('https://viacep.com.br/ws/'+d+'/json/',ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){
+        clearTimeout(t);if(ultimo!==d)return;
+        if(!j||j.erro){dica.textContent='Não encontramos esse CEP. Preencha o endereço abaixo.';return}
+        [['rua',j.logradouro],['bairro',j.bairro],['cidade',j.localidade],['uf',j.uf]].forEach(function(p){if(p[1])$('#'+p[0]).value=p[1]});
+        dica.textContent='Endereço encontrado. Confira e informe o número.';
+        $('#numero').focus();
+      }).catch(function(){clearTimeout(t);if(ultimo===d)dica.textContent='Não foi possível buscar agora. Preencha o endereço abaixo.'});
+    });
+  })();
+
   function enviar(){
     enviando=true;var btn=$('#seguir');btn.disabled=true;btn.textContent='Enviando…';
     var v=function(id){return $('#'+id).value.trim()};
     var dados={
       nome:v('nome'),telefone:v('telefone'),email:v('email'),nascimento:nascIso(),
-      endereco:v('endereco'),profissao:v('profissao'),indicacao:marcados('indicacao'),
+      endereco:montarEndereco(),profissao:v('profissao'),indicacao:marcados('indicacao'),
       motivo:marcados('motivo'),dor_local:v('dor_local'),dor_nivel:estado.dor_nivel,
       tratamento:v('tratamento'),postura:v('postura'),
       toma_medicamento:estado.toma_medicamento,medicamentos:v('medicamentos'),
