@@ -21,7 +21,7 @@
 ## Como cada resposta entra no Notion
 Cada pergunta vai para a coluna de mesmo texto da tabela Clientes. Nenhuma coluna foi criada ou alterada.
 O aceite do uso dos dados fica no corpo da ficha, com data e hora. Os exames entram no corpo da ficha.
-O CPF não é pedido.
+O CPF é opcional e vai para a coluna CPF da tabela Clientes (usado na nota fiscal).
 
 ## Proteções
 Chave só no servidor, campo-armadilha contra robôs, tempo mínimo de preenchimento, limite de 5 envios

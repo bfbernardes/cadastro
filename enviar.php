@@ -87,6 +87,16 @@ if ($nome === '' || $telefone === '' || !filter_var($email, FILTER_VALIDATE_EMAI
 if (!preg_match('/^[0-9+()\-\s]{8,}$/', $telefone)) {
     sair(422, ['ok' => false, 'erro' => 'Confira o telefone.']);
 }
+$cpf = preg_replace('/\D/', '', texto($dados['cpf'] ?? '', 20)) ?? '';
+if ($cpf !== '') {
+    $ok = strlen($cpf) === 11 && !preg_match('/^(\d)\1{10}$/', $cpf);
+    for ($t = 9; $ok && $t < 11; $t++) {
+        $soma = 0;
+        for ($i = 0; $i < $t; $i++) { $soma += (int)$cpf[$i] * ($t + 1 - $i); }
+        if (($soma * 10 % 11) % 10 !== (int)$cpf[$t]) { $ok = false; }
+    }
+    if (!$ok) { sair(422, ['ok' => false, 'erro' => 'Confira o CPF ou deixe o campo em branco.']); }
+}
 $dt = DateTime::createFromFormat('Y-m-d', $nasc);
 if (!$dt || $dt->format('Y-m-d') !== $nasc || $dt > new DateTime('today') || (int)$dt->format('Y') < 1900) {
     sair(422, ['ok' => false, 'erro' => 'Confira a data de nascimento.']);
@@ -104,6 +114,7 @@ $props = [
     'Sobre cancelamentos' => ['checkbox' => true],
     'email' => ['email' => $email],
     'Data de nascimento' => ['date' => ['start' => $nasc]],
+    'CPF' => rich($cpf === '' ? '' : substr($cpf, 0, 3) . '.' . substr($cpf, 3, 3) . '.' . substr($cpf, 6, 3) . '-' . substr($cpf, 9, 2)),
     'Endereço' => rich(texto($dados['endereco'] ?? '')),
     'Profissão' => rich(texto($dados['profissao'] ?? '')),
     'Indicação' => multi($dados['indicacao'] ?? [], [
